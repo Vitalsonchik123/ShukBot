@@ -5,6 +5,57 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ShukBot — Помощник АСОИУ</title>
     <style>
+        /* --- ПЕРЕМЕННЫЕ ЦВЕТОВ (СВЕТЛАЯ ТЕМА ПО УМОЛЧАНИЮ) --- */
+        :root {
+            --bg-start: #f5f3ff;
+            --bg-end: #ffffff;
+            --card-bg: #ffffff;
+            --text-primary: #1a1a1a;
+            --text-secondary: #4b5563;
+            --text-muted: #9ca3af;
+            --border-main: #ede9fe;
+            --border-light: #f3f0ff;
+            --input-bg: #faf9ff;
+
+            /* Фиолетовые акценты */
+            --purple-main: #7c3aed;
+            --purple-dark: #6d28d9;
+            --purple-light: #a78bfa;
+
+            /* Плашки примеров (Светлая тема) */
+            --example-bg: #f5f3ff;
+            --example-border: #ddd6fe;
+            --example-hover: #ede9fe;
+
+            --source-bg: #faf9ff;
+            --history-bg: #faf9ff;
+            --history-hover: #f5f3ff;
+            --active-item-bg: #ede9fe;
+        }
+
+        /* --- ПЕРЕМЕННЫЕ ЦВЕТОВ (ТЕМНАЯ ТЕМА) --- */
+        body.dark-theme {
+            --bg-start: #0f0f11;
+            --bg-end: #1a1a1f;
+            --card-bg: #1e1e24;
+            --text-primary: #e2e8f0;
+            --text-secondary: #a1a1aa;
+            --text-muted: #71717a;
+            --border-main: #3f3f46;
+            --border-light: #27272a;
+            --input-bg: #27272a;
+
+            /* Плашки примеров (Тёмная тема - теперь серые) */
+            --example-bg: #27272a;
+            --example-border: #3f3f46;
+            --example-hover: #3f3f46;
+
+            --source-bg: #27272a;
+            --history-bg: #27272a;
+            --history-hover: #3f3f46;
+            --active-item-bg: rgba(124, 58, 237, 0.25);
+        }
+
         * {
             margin: 0;
             padding: 0;
@@ -13,13 +64,43 @@
 
         body {
             font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
-            background: linear-gradient(135deg, #f5f3ff 0%, #ffffff 100%);
-            color: #1a1a1a;
+            background: linear-gradient(135deg, var(--bg-start) 0%, var(--bg-end) 100%);
+            color: var(--text-primary);
             height: 100vh;
-            overflow: hidden; /* Убираем скролл у всего body, скролл будет внутри колонок */
+            overflow: hidden;
+            transition: background 0.3s ease, color 0.3s ease;
         }
 
-        /* Общий макет: сетка из двух колонок */
+        /* --- КНОПКА ПЕРЕКЛЮЧЕНИЯ ТЕМЫ --- */
+        .theme-toggle {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: inherit;
+            border-radius: 8px;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s ease;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .theme-toggle {
+            background: #1a1a1a;
+            color: #ffffff;
+        }
+        .theme-toggle:hover { background: #333333; }
+
+        body.dark-theme .theme-toggle {
+            background: #ffffff;
+            color: #1a1a1a;
+        }
+        body.dark-theme .theme-toggle:hover { background: #e2e8f0; }
+
+        /* Общий макет */
         .app-layout {
             display: flex;
             max-width: 1400px;
@@ -33,66 +114,65 @@
         .sidebar {
             width: 320px;
             flex-shrink: 0;
-            background: #ffffff;
+            background: var(--card-bg);
             border-radius: 16px;
             padding: 20px;
-            box-shadow: 0 4px 20px rgba(124, 58, 237, 0.08);
-            border: 1px solid #ede9fe;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border-main);
             display: flex;
             flex-direction: column;
             height: calc(100vh - 48px);
+            transition: background 0.3s ease, border-color 0.3s ease;
         }
 
         .sidebar-title {
-            color: #7c3aed;
+            color: var(--purple-main);
             font-size: 16px;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.5px;
             margin-bottom: 16px;
             padding-bottom: 12px;
-            border-bottom: 2px solid #f3f0ff;
+            border-bottom: 2px solid var(--border-light);
         }
 
         .history-list {
             list-style: none;
-            overflow-y: auto; /* Включает прокрутку, если запросов много */
+            overflow-y: auto;
             flex: 1;
-            padding-right: 8px; /* Отступ для скроллбара */
+            padding-right: 8px;
         }
 
-        /* Стилизация полосы прокрутки (для Webkit браузеров) */
         .history-list::-webkit-scrollbar { width: 6px; }
-        .history-list::-webkit-scrollbar-track { background: #f9f9f9; border-radius: 4px; }
-        .history-list::-webkit-scrollbar-thumb { background: #ddd6fe; border-radius: 4px; }
-        .history-list::-webkit-scrollbar-thumb:hover { background: #a78bfa; }
+        .history-list::-webkit-scrollbar-track { background: transparent; }
+        .history-list::-webkit-scrollbar-thumb { background: var(--border-main); border-radius: 4px; }
+        .history-list::-webkit-scrollbar-thumb:hover { background: var(--purple-light); }
 
         .history-item {
             padding: 14px 16px;
             margin-bottom: 8px;
             border-radius: 10px;
-            background: #faf9ff;
-            border: 1px solid #f3f0ff;
+            background: var(--history-bg);
+            border: 1px solid var(--border-light);
             cursor: pointer;
             transition: all 0.2s ease;
         }
 
         .history-item:hover {
-            background: #f5f3ff;
-            border-color: #ddd6fe;
+            background: var(--history-hover);
+            border-color: var(--border-main);
             transform: translateX(4px);
         }
 
-        /* Активный (выбранный) запрос */
         .history-item.active {
-            background: #ede9fe;
-            border-color: #a78bfa;
+            background: var(--active-item-bg);
+            border-color: var(--purple-light);
         }
 
         .history-question {
             font-size: 14px;
             font-weight: 600;
-            color: #1a1a1a;
+            color: var(--text-primary);
             margin-bottom: 6px;
             white-space: nowrap;
             overflow: hidden;
@@ -101,7 +181,7 @@
 
         .history-date {
             font-size: 12px;
-            color: #9ca3af;
+            color: var(--text-muted);
         }
 
         /* --- ПРАВАЯ ПАНЕЛЬ (ОСНОВНОЙ КОНТЕНТ) --- */
@@ -113,40 +193,41 @@
         }
 
         .main-content::-webkit-scrollbar { width: 6px; }
-        .main-content::-webkit-scrollbar-thumb { background: #ddd6fe; border-radius: 4px; }
+        .main-content::-webkit-scrollbar-thumb { background: var(--border-main); border-radius: 4px; }
 
-        /* Шапка */
         header {
             text-align: center;
             margin-bottom: 30px;
+            margin-top: 10px;
         }
 
         h1 {
-            color: #7c3aed;
+            color: var(--purple-main);
             font-size: 36px;
             font-weight: 700;
             letter-spacing: -0.5px;
         }
 
         .subtitle {
-            color: #4b5563;
+            color: var(--text-secondary);
             font-size: 16px;
             margin-top: 8px;
         }
 
         /* Блок поиска */
         .search-section {
-            background: #ffffff;
+            background: var(--card-bg);
             border-radius: 16px;
             padding: 24px;
-            box-shadow: 0 4px 20px rgba(124, 58, 237, 0.08);
-            border: 1px solid #ede9fe;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border-main);
             margin-bottom: 24px;
+            transition: background 0.3s ease, border-color 0.3s ease;
         }
 
         .search-label {
             display: block;
-            color: #7c3aed;
+            color: var(--purple-main);
             font-size: 14px;
             font-weight: 600;
             margin-bottom: 10px;
@@ -161,16 +242,16 @@
             padding: 14px 18px;
             font-size: 15px;
             font-family: inherit;
-            color: #1a1a1a;
-            background: #faf9ff;
-            border: 2px solid #ede9fe;
+            color: var(--text-primary);
+            background: var(--input-bg);
+            border: 2px solid var(--border-main);
             border-radius: 10px;
             outline: none;
-            transition: border-color 0.2s;
+            transition: border-color 0.2s, background 0.3s, color 0.3s;
         }
 
-        .search-box input:focus { border-color: #a78bfa; background: #ffffff; }
-        .search-box input::placeholder { color: #9ca3af; }
+        .search-box input:focus { border-color: var(--purple-light); background: var(--card-bg); }
+        .search-box input::placeholder { color: var(--text-muted); }
 
         .search-box button {
             padding: 14px 32px;
@@ -178,66 +259,81 @@
             font-weight: 600;
             font-family: inherit;
             color: #ffffff;
-            background: #7c3aed;
+            background: var(--purple-main);
             border: none;
             border-radius: 10px;
             cursor: pointer;
-            transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
-            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+            transition: background 0.2s, transform 0.1s;
         }
 
-        .search-box button:hover { background: #6d28d9; box-shadow: 0 6px 16px rgba(124, 58, 237, 0.4); }
+        .search-box button:hover { background: var(--purple-dark); }
         .search-box button:active { transform: translateY(1px); }
 
+        /* Плашки примеров */
         .examples { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; }
+
         .example-tag {
             padding: 6px 14px;
             font-size: 13px;
-            color: #6d28d9;
-            background: #f5f3ff;
-            border: 1px solid #ddd6fe;
+            color: var(--purple-main);
+            background: var(--example-bg);
+            border: 1px solid var(--example-border);
             border-radius: 20px;
             cursor: pointer;
-            transition: background 0.2s;
+            transition: background 0.2s, border-color 0.2s;
         }
-        .example-tag:hover { background: #ede9fe; }
+        .example-tag:hover { background: var(--example-hover); }
 
         /* Блок ответа */
         .answer-section {
-            background: #ffffff;
+            background: var(--card-bg);
             border-radius: 16px;
             padding: 28px;
-            box-shadow: 0 4px 20px rgba(124, 58, 237, 0.08);
-            border: 1px solid #ede9fe;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border-main);
+            transition: background 0.3s ease, border-color 0.3s ease;
         }
 
-        .answer-header { margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid #f3f0ff; }
-        .answer-title { color: #7c3aed; font-size: 18px; font-weight: 600; }
+        .answer-header { margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--border-light); }
+        .answer-title { color: var(--purple-main); font-size: 18px; font-weight: 600; }
 
         .answer-text {
             font-size: 15px;
             line-height: 1.7;
-            color: #1a1a1a;
+            color: var(--text-primary);
             margin-bottom: 20px;
+            transition: color 0.3s ease;
         }
-        .answer-text strong { color: #7c3aed; }
+        .answer-text strong { color: var(--purple-main); }
 
         /* Источники */
         .sources {
-            background: #faf9ff;
-            border-left: 4px solid #a78bfa;
+            background: var(--source-bg);
+            border-left: 4px solid var(--purple-light);
             border-radius: 8px;
             padding: 16px 20px;
+            transition: background 0.3s ease;
         }
 
-        .sources-title { color: #7c3aed; font-size: 13px; font-weight: 600; text-transform: uppercase; margin-bottom: 10px; }
-        .sources-note { font-size: 12px; color: #9ca3af; font-style: italic; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px dashed #e9e5f5; }
+        .sources-title { color: var(--purple-main); font-size: 13px; font-weight: 600; text-transform: uppercase; margin-bottom: 10px; }
+        .sources-note { font-size: 12px; color: var(--text-muted); font-style: italic; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px dashed var(--border-main); }
         .sources-list { list-style: none; }
-        .sources-list li { font-size: 14px; color: #4b5563; padding: 6px 0; }
+        .sources-list li { font-size: 14px; color: var(--text-secondary); padding: 6px 0; }
+
+        /* Футер */
+        .footer-text {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 13px;
+            color: var(--text-muted);
+            padding-bottom: 20px;
+        }
+        .footer-text strong { color: var(--purple-main); }
 
         /* Адаптив */
         @media (max-width: 900px) {
-            .app-layout { flex-direction: column; height: auto; }
+            .theme-toggle { position: relative; top: 0; right: 0; margin: 10px auto; display: block; width: max-content; }
+            .app-layout { flex-direction: column; height: auto; padding-top: 10px; }
             .sidebar { width: 100%; height: 300px; }
             body { overflow: auto; }
             .main-content { height: auto; overflow: visible; }
@@ -246,13 +342,14 @@
 </head>
 <body>
 
+    <button id="themeToggle" class="theme-toggle">Тёмная тема</button>
+
     <div class="app-layout">
 
         <!-- ЛЕВАЯ ПАНЕЛЬ: История -->
         <aside class="sidebar">
             <div class="sidebar-title">История запросов</div>
             <ul class="history-list" id="historyList">
-                <!-- Элементы истории -->
                 <li class="history-item active" onclick="selectHistory(this, 'Что такое АСОИУ?')">
                     <div class="history-question">Что такое АСОИУ?</div>
                     <div class="history-date">Сегодня, 14:32</div>
@@ -265,7 +362,6 @@
                     <div class="history-question">Функции системы</div>
                     <div class="history-date">Вчера, 18:05</div>
                 </li>
-                <!-- Примеры для проверки скролла -->
                 <li class="history-item" onclick="selectHistory(this, 'Отличие АСУ от АСОИУ')">
                     <div class="history-question">Отличие АСУ от АСОИУ</div>
                     <div class="history-date">Вчера, 15:40</div>
@@ -288,7 +384,6 @@
                 <p class="subtitle">Умный помощник по документам АСОИУ</p>
             </header>
 
-            <!-- Блок поиска -->
             <section class="search-section">
                 <label class="search-label" for="question">Ваш вопрос</label>
                 <div class="search-box">
@@ -302,10 +397,9 @@
                 </div>
             </section>
 
-            <!-- Блок ответа -->
             <section class="answer-section" id="answerBlock">
                 <div class="answer-header">
-                    <div class="answer-title">Ответ на вопрос: <span id="currentQuestion" style="color:#1a1a1a;">Что такое АСОИУ?</span></div>
+                    <div class="answer-title">Ответ на вопрос: <span id="currentQuestion" style="color:var(--text-primary);">Что такое АСОИУ?</span></div>
                 </div>
                 <div class="answer-text">
                     <strong>АСОИУ</strong> — это автоматизированная система обработки информации и управления,
@@ -325,27 +419,32 @@
                 </div>
             </section>
 
-            <div style="text-align: center; margin-top: 20px; font-size: 13px; color: #9ca3af; padding-bottom: 20px;">
+            <div class="footer-text">
                 <strong>ShukBot</strong> © 2026 — ИУ5-51Б
             </div>
         </main>
 
     </div>
 
-    <!-- Простой скрипт для демонстрации работы кликов по истории -->
     <script>
+        const themeToggleBtn = document.getElementById('themeToggle');
+        const body = document.body;
+
+        themeToggleBtn.addEventListener('click', () => {
+            body.classList.toggle('dark-theme');
+
+            if (body.classList.contains('dark-theme')) {
+                themeToggleBtn.textContent = 'Светлая тема';
+            } else {
+                themeToggleBtn.textContent = 'Тёмная тема';
+            }
+        });
+
         function selectHistory(element, questionText) {
-            // Убираем активный класс у всех элементов
             const items = document.querySelectorAll('.history-item');
             items.forEach(item => item.classList.remove('active'));
-
-            // Добавляем активный класс кликнутому элементу
             element.classList.add('active');
-
-            // Меняем заголовок в блоке ответа, имитируя загрузку истории
             document.getElementById('currentQuestion').innerText = questionText;
-
-            // Плавный скролл к блоку ответа (для мобильных устройств)
             document.getElementById('answerBlock').scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
     </script>
