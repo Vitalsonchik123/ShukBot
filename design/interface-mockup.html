@@ -149,12 +149,15 @@
         .history-list::-webkit-scrollbar-thumb:hover { background: var(--purple-light); }
 
         .history-item {
+            width: 100%;
             padding: 14px 16px;
             margin-bottom: 8px;
             border-radius: 10px;
             background: var(--history-bg);
             border: 1px solid var(--border-light);
             cursor: pointer;
+            text-align: left;
+            font: inherit;
             transition: all 0.2s ease;
         }
 
@@ -184,9 +187,12 @@
             color: var(--text-muted);
         }
 
+        .history-empty { color: var(--text-secondary); font-size: 14px; }
+
         /* --- ПРАВАЯ ПАНЕЛЬ (ОСНОВНОЙ КОНТЕНТ) --- */
         .main-content {
             flex: 1;
+            min-width: 0;
             overflow-y: auto;
             height: calc(100vh - 48px);
             padding-right: 12px;
@@ -239,6 +245,7 @@
 
         .search-box input {
             flex: 1;
+            min-width: 0;
             padding: 14px 18px;
             font-size: 15px;
             font-family: inherit;
@@ -268,12 +275,15 @@
 
         .search-box button:hover { background: var(--purple-dark); }
         .search-box button:active { transform: translateY(1px); }
+        .search-box button:disabled { opacity: .7; cursor: wait; }
+        .request-status { margin-top: 12px; color: var(--text-secondary); font-size: 14px; }
 
         /* Плашки примеров */
         .examples { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; }
 
         .example-tag {
             padding: 6px 14px;
+            font-family: inherit;
             font-size: 13px;
             color: var(--purple-main);
             background: var(--example-bg);
@@ -300,6 +310,8 @@
         .answer-text {
             font-size: 15px;
             line-height: 1.7;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
             color: var(--text-primary);
             margin-bottom: 20px;
             transition: color 0.3s ease;
@@ -316,7 +328,6 @@
         }
 
         .sources-title { color: var(--purple-main); font-size: 13px; font-weight: 600; text-transform: uppercase; margin-bottom: 10px; }
-        .sources-note { font-size: 12px; color: var(--text-muted); font-style: italic; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px dashed var(--border-main); }
         .sources-list { list-style: none; }
         .sources-list li { font-size: 14px; color: var(--text-secondary); padding: 6px 0; }
 
@@ -349,32 +360,8 @@
         <!-- ЛЕВАЯ ПАНЕЛЬ: История -->
         <aside class="sidebar">
             <div class="sidebar-title">История запросов</div>
-            <ul class="history-list" id="historyList">
-                <li class="history-item active" onclick="selectHistory(this, 'Что такое АСОИУ?')">
-                    <div class="history-question">Что такое АСОИУ?</div>
-                    <div class="history-date">Сегодня, 14:32</div>
-                </li>
-                <li class="history-item" onclick="selectHistory(this, 'Виды АСОИУ')">
-                    <div class="history-question">Виды АСОИУ</div>
-                    <div class="history-date">Сегодня, 14:20</div>
-                </li>
-                <li class="history-item" onclick="selectHistory(this, 'Функции системы')">
-                    <div class="history-question">Функции системы</div>
-                    <div class="history-date">Вчера, 18:05</div>
-                </li>
-                <li class="history-item" onclick="selectHistory(this, 'Отличие АСУ от АСОИУ')">
-                    <div class="history-question">Отличие АСУ от АСОИУ</div>
-                    <div class="history-date">Вчера, 15:40</div>
-                </li>
-                <li class="history-item" onclick="selectHistory(this, 'Состав технического обеспечения')">
-                    <div class="history-question">Состав технического обеспечения</div>
-                    <div class="history-date">12 окт, 10:15</div>
-                </li>
-                <li class="history-item" onclick="selectHistory(this, 'Классификация по сфере применения')">
-                    <div class="history-question">Классификация по сфере применения</div>
-                    <div class="history-date">11 окт, 09:00</div>
-                </li>
-            </ul>
+            <p class="history-empty" id="historyEmpty">Здесь появятся отправленные вопросы.</p>
+            <ul class="history-list" id="historyList"></ul>
         </aside>
 
         <!-- ПРАВАЯ ПАНЕЛЬ: Поиск и ответ -->
@@ -386,36 +373,26 @@
 
             <section class="search-section">
                 <label class="search-label" for="question">Ваш вопрос</label>
-                <div class="search-box">
+                <form class="search-box" id="questionForm">
                     <input type="text" id="question" placeholder="Например: Что такое АСОИУ?" autocomplete="off">
-                    <button type="button">Найти</button>
-                </div>
+                    <button type="submit" id="askButton">Найти</button>
+                </form>
                 <div class="examples">
-                    <span class="example-tag">Что такое АСОИУ?</span>
-                    <span class="example-tag">Виды АСОИУ</span>
-                    <span class="example-tag">Функции системы</span>
+                    <button type="button" class="example-tag">Что такое АСОИУ?</button>
+                    <button type="button" class="example-tag">Виды АСОИУ</button>
                 </div>
+                <p class="request-status">Демонстрационный источник доступен для вопроса «Что такое АСОИУ?».</p>
+                <p class="request-status" id="requestStatus" role="status"></p>
             </section>
 
-            <section class="answer-section" id="answerBlock">
+            <section class="answer-section" id="answerBlock" aria-label="Ответ ShukBot" aria-live="polite" hidden>
                 <div class="answer-header">
-                    <div class="answer-title">Ответ на вопрос: <span id="currentQuestion" style="color:var(--text-primary);">Что такое АСОИУ?</span></div>
+                    <h2 class="answer-title" id="currentQuestion"></h2>
                 </div>
-                <div class="answer-text">
-                    <strong>АСОИУ</strong> — это автоматизированная система обработки информации и управления,
-                    предназначенная для сбора, хранения, обработки и передачи информации с целью
-                    автоматизации управленческих процессов в различных сферах деятельности.
-                    Ответ сформирован строго на основе загруженных лекций и методических материалов.
-                </div>
-                <div class="sources">
+                <p class="answer-text" id="answerText"></p>
+                <div class="sources" id="sources" hidden>
                     <div class="sources-title">Источники</div>
-                    <div class="sources-note">
-                        Пример отображения. В систему пока не загружено ни одного документа.
-                    </div>
-                    <ul class="sources-list">
-                        <li>Лекция_1_Введение_в_АСОИУ.pdf — стр. 12</li>
-                        <li>Методичка_по_АСОИУ.docx — стр. 5</li>
-                    </ul>
+                    <ul class="sources-list" id="sourcesList"></ul>
                 </div>
             </section>
 
@@ -428,25 +405,107 @@
 
     <script>
         const themeToggleBtn = document.getElementById('themeToggle');
-        const body = document.body;
+        const form = document.getElementById('questionForm');
+        const questionInput = document.getElementById('question');
+        const askButton = document.getElementById('askButton');
+        const requestStatus = document.getElementById('requestStatus');
+        const answerBlock = document.getElementById('answerBlock');
+        const answerText = document.getElementById('answerText');
+        const currentQuestion = document.getElementById('currentQuestion');
+        const sources = document.getElementById('sources');
+        const sourcesList = document.getElementById('sourcesList');
+        const historyList = document.getElementById('historyList');
+        const historyEmpty = document.getElementById('historyEmpty');
+        const timeFormat = new Intl.DateTimeFormat('ru-RU', { hour: '2-digit', minute: '2-digit' });
+        let activeHistoryButton = null;
 
         themeToggleBtn.addEventListener('click', () => {
-            body.classList.toggle('dark-theme');
-
-            if (body.classList.contains('dark-theme')) {
-                themeToggleBtn.textContent = 'Светлая тема';
-            } else {
-                themeToggleBtn.textContent = 'Тёмная тема';
-            }
+            const dark = document.body.classList.toggle('dark-theme');
+            themeToggleBtn.textContent = dark ? 'Светлая тема' : 'Тёмная тема';
         });
 
-        function selectHistory(element, questionText) {
-            const items = document.querySelectorAll('.history-item');
-            items.forEach(item => item.classList.remove('active'));
-            element.classList.add('active');
-            document.getElementById('currentQuestion').innerText = questionText;
-            document.getElementById('answerBlock').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        for (const example of document.querySelectorAll('.example-tag')) {
+            example.addEventListener('click', () => {
+                questionInput.value = example.textContent;
+                questionInput.focus();
+            });
         }
+
+        function showAnswer(question, result, historyButton) {
+            if (activeHistoryButton) {
+                activeHistoryButton.classList.remove('active');
+                activeHistoryButton.removeAttribute('aria-current');
+            }
+            activeHistoryButton = historyButton;
+            historyButton.classList.add('active');
+            historyButton.setAttribute('aria-current', 'true');
+
+            currentQuestion.textContent = question;
+            answerText.textContent = result.answer;
+            sourcesList.replaceChildren();
+            for (const source of result.sources) {
+                const item = document.createElement('li');
+                item.textContent = `${source.document} — стр. ${source.page}`;
+                sourcesList.append(item);
+            }
+            sources.hidden = result.sources.length === 0;
+            answerBlock.hidden = false;
+            answerBlock.scrollIntoView({ block: 'nearest' });
+        }
+
+        function recordAnswer(question, result) {
+            const item = document.createElement('li');
+            const button = document.createElement('button');
+            const label = document.createElement('div');
+            const time = document.createElement('div');
+            button.type = 'button';
+            button.className = 'history-item';
+            label.className = 'history-question';
+            label.textContent = question;
+            time.className = 'history-date';
+            time.textContent = timeFormat.format(new Date());
+            button.append(label, time);
+            item.append(button);
+            button.addEventListener('click', () => showAnswer(question, result, button));
+            historyList.prepend(item);
+            historyEmpty.hidden = true;
+            showAnswer(question, result, button);
+        }
+
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            if (askButton.disabled) return;
+
+            const question = questionInput.value.trim();
+            if (!question) {
+                requestStatus.textContent = 'Введите вопрос.';
+                questionInput.focus();
+                return;
+            }
+
+            askButton.disabled = true;
+            requestStatus.textContent = 'Получаем ответ…';
+            try {
+                const response = await fetch('/api/ask', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question }),
+                });
+                const result = await response.json();
+                if (!response.ok) {
+                    requestStatus.textContent = typeof result.detail === 'string'
+                        ? result.detail
+                        : 'Не удалось получить ответ. Попробуйте ещё раз.';
+                    return;
+                }
+                recordAnswer(question, result);
+                requestStatus.textContent = '';
+            } catch {
+                requestStatus.textContent = 'Не удалось связаться с ShukBot. Попробуйте ещё раз.';
+            } finally {
+                askButton.disabled = false;
+            }
+        });
     </script>
 </body>
 </html>
