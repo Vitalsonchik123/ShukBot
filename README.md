@@ -15,6 +15,7 @@
 - `design/interface-mockup.html` — веб-интерфейс, который сервер отдаёт по `GET /`
 - `src/` — FastAPI, индекс и поиск по лекциям, клиент RouterAI
 - `data/Lectures/` — исходный корпус из 32 лекций по АСОИУ в формате DOCX
+- `benchmark/` — фиксированный набор КТ2, сохранённые ответы и разбор результатов
 - `reports/` — отчёт с запросами и ответами API
 - `STATUS.md` — текущее состояние и следующие шаги
 - `CHANGE_HISTORY.md` — история изменений
@@ -54,6 +55,30 @@ ROUTERAI_MODEL=deepseek/deepseek-v4.1-flash
 Индекс хранится в `data/.rag/index.json` и пересобирается при запуске после изменения лекций. Номер «стр.» в источнике относится к текстовому указателю. Для просмотра страницы указателя из терминала WSL используйте `venv/bin/python -m src.retrieval --source "ЛК 22.docx" 12`.
 
 Маршруты `GET /api/health` и `POST /api/ask` также доступны в [Swagger UI](http://127.0.0.1:8000/docs). [Отчёт о проверке API](reports/routerai-api-checks.html)
+
+## Benchmark КТ2
+
+Контрольный набор содержит 30 фрагментов из лекций, 10 вопросов с эталонами и 5 ловушек. Прогон использует тот же обработчик и BM25, что и приложение. Ранжирование ограничено этими 30 фрагментами, его глубина — пять. В веб-приложении поиск идёт по полному корпусу. [Результаты КТ2](benchmark/REPORT.md)
+
+Из корня репозитория с активированным окружением пересчитайте метрики сохранённого прогона и при необходимости запустите обычные тесты.
+
+```bash
+python -m src.kt2_benchmark score
+python -m unittest discover -s tests -v
+```
+
+Для повторного прогона с RouterAI задайте ключ в `.env` и выполните команды. `--live` использует платный API. Без этого флага команда прогоняет тот же набор в локальном режиме извлечения цитат.
+
+```bash
+python -m src.kt2_benchmark run --live --output data/.rag/kt2-repeat.json
+python -m src.kt2_benchmark review-template --results data/.rag/kt2-repeat.json --output data/.rag/kt2-review.json
+```
+
+В шаблоне оценки замените `correct: null` на `true` или `false` и кратко объясните каждую оценку в `reason`. Сверяйте ответы с эталонами из `benchmark/kt2.json` и текстами источников из `benchmark/corpus.json`. После ручной оценки выполните подсчёт метрик для нового прогона.
+
+```bash
+python -m src.kt2_benchmark score --results data/.rag/kt2-repeat.json --review data/.rag/kt2-review.json
+```
 
 ## Документация
 
